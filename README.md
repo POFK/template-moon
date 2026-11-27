@@ -49,6 +49,27 @@ moon toolchain add unstable_python
 moon toolchain add unstable_uv
 ```
 
+### astro static site
+
+```bash
+# one-time workspace prerequisites (toolchains + preset tag files)
+just astro-workspace
+
+# generate a new astro project (prompts for the name)
+just astro            # = just astro-workspace + moon generate astro
+# or
+moon generate astro
+
+# inside the generated project: full initialization (scaffold, deps, config, shadcn)
+cd packages/<name>
+just init
+
+# build / dev via moon tasks
+moon run <name>:check
+moon run <name>:build
+```
+
+初始化流程与模板说明见 `astro/README.md`。
 ### golang
 
 #### enable gowork

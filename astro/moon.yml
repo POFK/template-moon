@@ -1,0 +1,29 @@
+$schema: 'https://moonrepo.dev/schemas/moon.json'
+
+project:
+  name: '{{name}}'
+  channel: '#astro'
+  owner: 'tx.mao'
+  maintainers: ['tx.mao']
+
+# 接入官方 astro / shadcn 任务 preset。
+# 前置: 工作区根需存在 .moon/tasks/tag-astro.yml 与 .moon/tasks/tag-shadcn.yml
+# (仓库根 justfile 的 just astro-workspace 可自动生成)。
+tags: ['astro', 'shadcn']
+
+# astro check 不支持 TypeScript project references, 禁用 moon 的项目引用同步。
+toolchains:
+  typescript:
+    syncProjectReferences: false
+
+tasks:
+  # astro 与 shadcn 两个 preset 都定义了 build, 继承合并时 shadcn 的
+  # `shadcn build` 会覆盖 astro 的站点构建。本地显式覆盖, 保证 build 执行 astro build。
+  build:
+    command: 'astro build'
+    inputs: ['@group(astro)', '@group(sources)']
+    outputs: ['dist']
+
+  test:
+    command: 'bun test'
+    inputs: ['@group(sources)']

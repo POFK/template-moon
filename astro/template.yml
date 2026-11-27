@@ -1,0 +1,10 @@
+$schema: ../../.moon/cache/schemas/template.json
+title: Astro static site
+description: 'Astro minimal + bun + Tailwind v4 + @astrojs/react + shadcn (nova/radix), 初始化由项目内 justfile 完成'
+destination: '/packages/[name]'
+variables:
+  name:
+    type: 'string'
+    default: ''
+    required: true
+    prompt: 'Project name?'

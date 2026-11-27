@@ -6,6 +6,8 @@ This is a Moon monorepo template containing:
 - `@python/` - Python project template (uv, pytest, ruff, mypy)
 - `@golang/` - Go project template (go modules, gorm)
 - `@proto/` - Buf protobuf project template (proto code generation)
+- `@typescript/` - TypeScript package template (pnpm, ESLint, tsc, vitest)
+- `@astro/` - Astro static site template (bun, Astro 7, Tailwind v4, shadcn; 初始化由项目内 justfile 完成)
 
 ## Build/Lint/Test Commands
 
@@ -77,6 +79,18 @@ buf generate -o ../
 moonx proto:generate
 ```
 
+### Astro Projects
+
+```bash
+# 工作区根: 一次性准备 astro 工作区前置 + 生成项目
+just astro-workspace    # .moon/toolchains.yml (javascript+bun) + .moon/tasks/tag-*.yml
+just astro              # astro-workspace + moon generate astro (交互式输入项目名)
+
+# 生成的项目内 (packages/<name>):
+just init               # 脚手架 → 依赖 → 配置 → shadcn 初始化 → 骨架
+just dev / check / build / test   # 开发快捷入口
+```
+
 ### Moon Task Runner
 
 ```bash
@@ -87,6 +101,8 @@ moon run python:check       # Run lint + type-check
 moon run golang:test
 moon run golang:build
 moon run proto:generate
+moon run <astro项目名>:build
+moon run <astro项目名>:check
 ```
 
 ## Code Style Guidelines

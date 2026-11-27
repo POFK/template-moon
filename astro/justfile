@@ -1,0 +1,119 @@
+# [name] — Astro 项目初始化与构建
+#
+# 完整初始化: just init
+# 各步骤幂等, 可单独重复执行。
+# [name] 是 moon 模板占位符, 生成项目时替换为实际项目名。
+
+default:
+    @just --list
+
+# 1. 脚手架: 在临时目录创建 astro minimal 模板, 拷回当前目录。
+#    不直接就地创建, 是因为 create-astro 拒绝向非空目录脚手架(现有 README.md 不在其安全清单内)。
+scaffold:
+    rm -rf /tmp/astro-scaffold/[name] && mkdir -p /tmp/astro-scaffold/[name]
+    cd /tmp/astro-scaffold/[name] && bunx create-astro@latest . --template minimal --no-install --no-git --no-ai --yes
+    tar cf - --exclude=README.md . | tar xf - -C .
+    rm -rf /tmp/astro-scaffold/[name]
+
+# 2. 依赖: typescript 锁定 6.x — astro check 明确拒绝 TS 7。
+deps:
+    bun install
+    bun add -d typescript@^6 @astrojs/check @types/bun
+    bun add -d tailwindcss @tailwindcss/vite vite
+    bun add @astrojs/react react react-dom
+
+# 3. 配置: 覆盖脚手架生成的 astro.config.mjs / tsconfig.json, 建 Tailwind v4 入口 CSS,
+#    .gitignore 追加内容数据排除。
+config:
+    mkdir -p src/styles
+    printf '%s\n' \
+        "import { defineConfig } from 'astro/config';" \
+        "import react from '@astrojs/react';" \
+        "import tailwindcss from '@tailwindcss/vite';" \
+        "" \
+        "export default defineConfig({" \
+        "  integrations: [react()]," \
+        "  vite: { plugins: [tailwindcss()] }," \
+        "});" > astro.config.mjs
+    printf '%s\n' \
+        '{' \
+        '  "extends": "astro/tsconfigs/strict",' \
+        '  "compilerOptions": {' \
+        '    "baseUrl": ".",' \
+        '    "paths": { "@/*": ["./src/*"] },' \
+        '    "types": ["bun"]' \
+        '  }' \
+        '}' > tsconfig.json
+    printf '%s\n' '@import "tailwindcss";' > src/styles/global.css
+    grep -q 'liteweb-content' .gitignore || printf '\n# liteweb-content: 内容数据(markdown 源与 sqlite 库)不入版本库\n*.sqlite\n*.sqlite3\n' >> .gitignore
+
+# 4. shadcn 初始化: 需要步骤 2 的 tailwind 依赖与步骤 3 的 global.css 就位。
+#    写入 components.json、src/lib/utils.ts, 并给 global.css 追加主题变量。
+shadcn-init:
+    bunx shadcn@latest init -p nova --base radix --no-monorepo --yes
+
+# 5. 添加 button 组件(同时作为 utils.test.ts 的配套验证)。
+shadcn-button:
+    bunx shadcn@latest add button
+
+# 6. 骨架: 布局 / 首页 / cn 工具测试(utils.ts 本身由 shadcn-init 生成)。
+skeleton:
+    mkdir -p src/layouts src/pages src/lib
+    printf '%s\n' \
+        '---' \
+        "import '../styles/global.css';" \
+        '---' \
+        '<!doctype html>' \
+        '<html lang="zh-CN">' \
+        '  <head>' \
+        '    <meta charset="utf-8" />' \
+        '    <meta name="viewport" content="width=device-width, initial-scale=1" />' \
+        '    <title>[name]</title>' \
+        '  </head>' \
+        '  <body>' \
+        '    <slot />' \
+        '  </body>' \
+        '</html>' > src/layouts/main.astro
+    printf '%s\n' \
+        '---' \
+        "import Layout from '../layouts/main.astro';" \
+        "import { Button } from '@/components/ui/button';" \
+        '---' \
+        '<Layout>' \
+        '  <main class="flex min-h-screen items-center justify-center">' \
+        '    <div class="space-y-4 text-center">' \
+        '      <h1 class="text-3xl font-bold">[name]</h1>' \
+        '      <p class="text-muted-foreground">Astro + bun + Tailwind v4 + shadcn</p>' \
+        '      <Button>开始</Button>' \
+        '    </div>' \
+        '  </main>' \
+        '</Layout>' > src/pages/index.astro
+    printf '%s\n' \
+        "import { describe, expect, test } from 'bun:test';" \
+        "import { cn } from './utils';" \
+        "" \
+        "describe('cn', () => {" \
+        "  test('tailwind 冲突时后者生效', () => {" \
+        "    expect(cn('px-2', 'px-4')).toBe('px-4');" \
+        "  });" \
+        "" \
+        "  test('条件类只在为真时生效', () => {" \
+        "    expect(cn('text-red', true && 'font-bold', false && 'italic')).toBe('text-red font-bold');" \
+        "  });" \
+        '});' > src/lib/utils.test.ts
+
+# 完整初始化: 按依赖顺序执行上述全部步骤。
+init: scaffold deps config shadcn-init shadcn-button skeleton
+    @echo "初始化完成: just dev 启动开发服务器; moon run [name]:build 构建"
+
+# ---- 开发快捷入口(标准用法仍是 moon run [name]:<task>) ----
+dev:
+    bunx astro dev
+check:
+    bunx astro check
+build:
+    bunx astro build
+preview:
+    bunx astro preview
+test:
+    bun test
