@@ -47,3 +47,20 @@ install-toolchains:
         echo "==> proto install $t"; \
         proto install "$t" || exit 1; \
     done
+
+# TODO need to check it later
+# 校验 .prototools [plugins.tools] 与 sync config.toml 是否匹配 flake 钉住 proto
+# 版本的内置插件集：proto --version → gca 镜像取对应 tag 源码 tarball（按版本缓存）
+# → urls-parse 解析 locator 表 → check 比对。需在 nix develop 内运行。
+check-plugin-set:
+    @set -euo pipefail; \
+    ver=$(timeout 60 proto --version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1); \
+    echo "==> proto $ver"; \
+    cache="${XDG_CACHE_HOME:-$HOME/.cache}/moonrepo-plugins-sync/$ver"; \
+    mkdir -p "$cache/src"; \
+    if [ ! -f "$cache/src/crates/core/src/config.rs" ]; then \
+        echo "==> fetch proto source v$ver"; \
+        timeout 180 curl -sfL "https://mirror.svc.datalab/gh/moonrepo/proto/archive/refs/tags/v$ver.tar.gz" | tar xz -C "$cache/src" --strip-components=1; \
+    fi; \
+    cd scripts/moonrepo-plugins-sync && \
+    timeout 300 go run ./cmd/moonrepo-plugins-sync check --source "$cache/src" --version "$ver" --prototools ../../.prototools --config config.toml

@@ -111,6 +111,8 @@ the config file. Secrets (AWS keys) come from the environment only.`,
 		newUploadCmd(),
 		newChecksumCmd(),
 		newSyncCmd(),
+		newUrlsParseCmd(),
+		newCheckCmd(),
 	)
 	return root
 }

@@ -43,12 +43,18 @@ type Source struct {
 	Base string `toml:"base"`
 }
 
+// Check tunes the check subcommand.
+type Check struct {
+	AllowOverride []string `toml:"allow_override"`
+}
+
 // Config is the fully resolved configuration.
 type Config struct {
 	ProtoVersion string   `toml:"proto_version"`
 	S3           S3       `toml:"s3"`
 	Source       Source   `toml:"source"`
 	Plugins      []Plugin `toml:"plugin"`
+	Check        Check    `toml:"check"`
 }
 
 // Env holds secret settings read from the environment only.
@@ -127,6 +133,9 @@ func merge(base *Config, parsed Config) {
 	}
 	if len(parsed.Plugins) > 0 {
 		base.Plugins = parsed.Plugins
+	}
+	if len(parsed.Check.AllowOverride) > 0 {
+		base.Check.AllowOverride = parsed.Check.AllowOverride
 	}
 }
 

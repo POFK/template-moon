@@ -181,3 +181,25 @@ When proto is upgraded, the built-in plugin versions may change (e.g. proto
 
 The tool is config-driven for exactly this reason: no code change is needed to
 track a new proto release, only the config file.
+## Verifying the plugin set against the flake-pinned proto
+
+`config.toml` and the `.prototools` `[plugins.tools]` URLs are snapshots; when the
+flake bumps proto they silently drift. Two subcommands close that loop by
+extracting the authoritative table from the proto source that nix builds:
+
+- `urls-parse --source <proto src tree> [--version V]` parses
+  `crates/core/src/config.rs` (the `tools.insert(Id::raw(..), find_debug_locator_with_fallback(..))`
+  table) into JSON with tool/plugin/version plus the derived github release URL
+  and `registry://` locator. Loop-variable ids (java, node_depman) parse with an
+  empty tool; proto's own `proto_tool`/`schema_tool` are internal and excluded.
+  A tree whose pattern no longer matches yields a hard error, never a silent
+  empty set.
+- `check --source <src> --version V [--prototools .prototools] [--config config.toml]`
+  compares the parsed set against `config.toml` and the `.prototools` mirror
+  URLs and exits non-zero on any drift. `[check] allow_override` lists tools
+  deliberately pinned off the built-in version (currently `bun`).
+
+The root justfile wires this into `check-plugin-set`: it takes `proto --version`
+from the nix shell, fetches the matching source tarball from the gca mirror
+(cached under `$XDG_CACHE_HOME/moonrepo-plugins-sync/<ver>/`), and runs `check`.
+Run it after any flake bump of proto; CI should run it as a gate.
