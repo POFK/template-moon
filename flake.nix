@@ -63,6 +63,9 @@
           # 以下覆盖 rust/uv/插件层（它们有各自下载器，不经 url-rewrites）。
           # 干净 proto 环境（仅测试用）：重定位 proto store+shims，隔离 ambient 工具。
           export PROTO_HOME=''${PROTO_HOME:-$HOME/.proto-clean}
+          # proto shims 目录前置 PATH：静态导出，零调用 proto/moon/buf、无网络请求；
+          # 缺省则 nix develop 继承的 home-manager profile 会遮蔽 .prototools 钉住版本。
+          export PATH="$PROTO_HOME/bin:$PATH"
           # proto trust 门控（0.63+）：默认信任工作区下配置，免每仓库 proto trust（须绝对路径；0.65+ 忽略相对路径）。
           export PROTO_TRUSTED_PATHS=''${PROTO_TRUSTED_PATHS:-$HOME/workspace}
           export RUSTUP_DIST_SERVER=''${RUSTUP_DIST_SERVER:-https://mirror.svc.datalab/rustup-dist}
@@ -70,6 +73,9 @@
           export UV_PYTHON_INSTALL_MIRROR=''${UV_PYTHON_INSTALL_MIRROR:-https://mirror.svc.datalab/gh/astral-sh/python-build-standalone/releases/download}
           export MOON_PLUGINS_USE_URL_DIST=''${MOON_PLUGINS_USE_URL_DIST:-true}
           export MOON_TELEMETRY=''${MOON_TELEMETRY:-false}
+          # moon 直接走 PATH 上的钉住工具（proto shims 已前置），跳过内嵌 proto 插件集成——
+          # 其宿主 API 旧于 .prototools 钉住的插件集（缺 load_tool_versions），加载必败。
+          export MOON_TOOLCHAIN_FORCE_GLOBALS=''${MOON_TOOLCHAIN_FORCE_GLOBALS:-true}
           export PROTO_TELEMETRY=''${PROTO_TELEMETRY:-false}
           export DO_NOT_TRACK=''${DO_NOT_TRACK:-1}
           export XDG_DATA_HOME=''${XDG_DATA_HOME:-$HOME/.local/share}
