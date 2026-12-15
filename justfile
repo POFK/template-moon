@@ -36,29 +36,6 @@ astro:
     moon generate astro
     @echo "→ 生成后进入 packages/<项目名> 目录执行 just init 完成初始化"
 
-# 写入工作区级 .moon/toolchains.yml: 启用 moon 工具链层, 版本经 versionFromPrototools
-# (默认 true) 继承自根 .prototools, 工具本体复用 proto store。全部工具链插件指向 gca
-# 镜像 (github.com/ghcr 内网不可达; 镜像代理 github release 资产); 版本钉住 moon 2.5.6
-# 默认插件版本 (go_toolchain-v1.5.1 等), 升级 moon 后需核对同步。幂等。
-toolchains:
-    mkdir -p .moon
-    [ -f .moon/toolchains.yml ] && echo ".moon/toolchains.yml 已存在 — 请手动确认与模板一致 (plugin 镜像 URL、版本继承 .prototools)" || printf '%s\n' \
-        '# 工作区级工具链配置: 版本继承自根 .prototools (versionFromPrototools 默认 true),' \
-        '# 工具本体复用 proto store; 插件指向 gca 镜像 (github.com 不可达)。' \
-        'go:' \
-        "  plugin: 'https://mirror.svc.datalab/gh/moonrepo/plugins/releases/download/go_toolchain-v1.5.1/go_toolchain.wasm'" \
-        'rust:' \
-        "  plugin: 'https://mirror.svc.datalab/gh/moonrepo/plugins/releases/download/rust_toolchain-v1.0.9/rust_toolchain.wasm'" \
-        'javascript:' \
-        "  packageManager: 'bun'" \
-        "  plugin: 'https://mirror.svc.datalab/gh/moonrepo/plugins/releases/download/javascript_toolchain-v1.3.1/javascript_toolchain.wasm'" \
-        'bun:' \
-        "  plugin: 'https://mirror.svc.datalab/gh/moonrepo/plugins/releases/download/bun_toolchain-v1.0.4/bun_toolchain.wasm'" \
-        'unstable_python:' \
-        "  plugin: 'https://mirror.svc.datalab/gh/moonrepo/plugins/releases/download/python_toolchain-v0.3.0/python_toolchain.wasm'" \
-        'unstable_uv:' \
-        "  plugin: 'https://mirror.svc.datalab/gh/moonrepo/plugins/releases/download/python_uv_toolchain-v0.1.5/python_uv_toolchain.wasm'" > .moon/toolchains.yml
-    echo "toolchains 配置已就绪"
 # 依次安装 .prototools 顶部钉住的工具链（moon/node/python/go/rust）。
 # 需在 nix develop 内运行（依赖 gca 导出的 RUSTUP_*/UV_* 等环境变量）。
 # 不用裸 `proto install`（会加载未代理的内置工具插件而卡死），也不用

@@ -73,6 +73,9 @@
           export UV_PYTHON_INSTALL_MIRROR=''${UV_PYTHON_INSTALL_MIRROR:-https://mirror.svc.datalab/gh/astral-sh/python-build-standalone/releases/download}
           export MOON_PLUGINS_USE_URL_DIST=''${MOON_PLUGINS_USE_URL_DIST:-true}
           export MOON_TELEMETRY=''${MOON_TELEMETRY:-false}
+          # moon 直接走 PATH 上的钉住工具（proto shims 已前置），跳过内嵌 proto 插件集成——
+          # 其宿主 API 旧于 .prototools 钉住的插件集（缺 load_tool_versions），加载必败。
+          export MOON_TOOLCHAIN_FORCE_GLOBALS=''${MOON_TOOLCHAIN_FORCE_GLOBALS:-true}
           export PROTO_TELEMETRY=''${PROTO_TELEMETRY:-false}
           export DO_NOT_TRACK=''${DO_NOT_TRACK:-1}
           export XDG_DATA_HOME=''${XDG_DATA_HOME:-$HOME/.local/share}
