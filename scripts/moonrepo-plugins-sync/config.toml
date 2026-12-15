@@ -1,0 +1,49 @@
+# moonrepo-plugins-sync configuration
+#
+# Plugin versions mirror the set built into proto 0.64.0 (see README). The
+# sha256 values are the authoritative digests of the released .wasm files —
+# the upstream .sha256 sidecars are systematically stale and must not be used.
+#
+# Secrets (AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY) are read from the
+# environment only and are never stored in this file.
+
+proto_version = "0.64.0"
+
+[s3]
+# Endpoint may also be set via S3_ENDPOINT; required for upload.
+endpoint = "http://buzhou-02.s3.datalab:9000"
+bucket   = "moon-ci-env"
+prefix   = "moonrepo-plugins"
+
+[source]
+base = "https://github.com/moonrepo/plugins/releases/download"
+
+[[plugin]]
+tool    = "go"
+plugin  = "go_tool"
+version = "0.17.0"
+sha256  = "49cda718ddfd11ec287e1de8cf7a3ed967de6f004d13d71828aa2e280cd0c735"
+
+[[plugin]]
+tool    = "node"
+plugin  = "node_tool"
+version = "0.18.0"
+sha256  = "8679eb75e64245fbbe5c8aae1e899957bfef2640a8af4889a4b075c34a51ff40"
+
+[[plugin]]
+tool    = "python"
+plugin  = "python_tool"
+version = "0.16.0"
+sha256  = "376afe1fbdfe71d974624d294bdba7b2876ff5b4f83e4ce4198f4563b0f16b4b"
+
+[[plugin]]
+tool    = "rust"
+plugin  = "rust_tool"
+version = "0.14.0"
+sha256  = "b1245b836eec3d7f5d227005d4d13a5fe8aedcc54a541fad3bb101f7ccdf5868"
+
+[[plugin]]
+tool    = "moon"
+plugin  = "moon_tool"
+version = "0.5.0"
+sha256  = "05469ea30d91e3fc50854108632ee0c573ff84195f5a4b2e9329261f83f2205d"

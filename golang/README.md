@@ -2,7 +2,7 @@
 
 ## 环境要求
 
-- Go 1.25.0+
+- Go 1.27+
 - Moonrepo 2.0.1+
 
 ## 快速开始
@@ -51,6 +51,8 @@ moon run :check
 ```
 {{name}}/
 ├── go.mod
+├── greet.go
+├── greet_test.go
 ├── moon.yml
 └── README.md
 ```

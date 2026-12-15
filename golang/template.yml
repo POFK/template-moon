@@ -1,6 +1,6 @@
 $schema: ../../.moon/cache/schemas/template.json
 title: Basic golang project
-description: 'Basic golang template for Go 1.25.0'
+description: 'Basic golang template for Go 1.27'
 destination: '/packages/[name]'
 variables:
   name:

@@ -16,11 +16,8 @@ fileGroups:
   sources:
     - '**/*.go'
     - 'go.mod'
-    - 'go.sum'
   tests:
     - '**/*_test.go'
-  proto:
-    - 'proto/**/*.proto'
 
 tasks:
   test:
@@ -50,7 +47,6 @@ tasks:
     command: 'go mod tidy'
     inputs:
       - 'go.mod'
-      - 'go.sum'
 
   build:
     command: 'go build -v ./...'
@@ -66,13 +62,6 @@ tasks:
     command: "go build -ldflags='-w -s' -v ./..."
     inputs:
       - '@group(sources)'
-
-  proto-generate:
-    command: 'moonx proto:generate'
-    inputs:
-      - '@group(proto)'
-    outputs:
-      - 'proto/gen/go/**/*'
 
   check:
     deps:

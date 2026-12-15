@@ -1,6 +1,6 @@
 $schema: ../../.moon/cache/schemas/template.json
 title: Basic typescript project
-description: 'Basic TypeScript template with pnpm, ESLint, and tsc'
+description: 'Basic TypeScript template with bun, ESLint, and tsc'
 destination: '/packages/[name]'
 variables:
   name:

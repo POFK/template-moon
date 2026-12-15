@@ -1,5 +1,5 @@
 /**
- * [name] - entry point
+ * {{name}} - entry point
  */
 
 export function greet(name: string): string {

@@ -11,7 +11,6 @@ fileGroups:
   sources:
     - 'src/**/*'
     - "pyproject.toml"
-    - "uv.lock"
   tests:
     - 'tests/**/*'
 
@@ -20,13 +19,13 @@ tasks:
     script: "bash -c 'rm -rf build dist src/*.egg-info && find src/{{name}} -type f \\( -name \"*.c\" -o -name \"*.so\" \\) -delete'"
 
   watch:
-    command: "uv run ptw . --no-cov -m '(stone or stable or alpha or doing) and (not slow)' --delay 1.0 --clear --tb=no"
+    command: "uv run --group test ptw . --no-cov -m '(stone or stable or alpha or doing) and (not slow)' --delay 1.0 --clear --tb=no"
     inputs:
       - '@group(sources)'
       - '@group(tests)'
 
   test:
-    command: "uv run pytest tests --no-cov -m '(stone or stable or alpha)' --benchmark-skip -n 4"
+    command: "uv run --group test pytest tests --no-cov -m '(stone or stable or alpha)' -n 4"
     inputs:
       - '@group(sources)'
       - '@group(tests)'
@@ -39,7 +38,7 @@ tasks:
 
   # 5. 类型检查
   type-check:
-    command: "uv run mypy ./src"
+    command: "uv run --group type mypy ./src"
     inputs:
       - '@group(sources)'
 
@@ -47,6 +46,7 @@ tasks:
     deps:
       - "lint"
       - "type-check"
+      - "test"
 
   build:
     command: "uv build"
@@ -62,15 +62,11 @@ tasks:
     command: "uv sync"
     inputs:
       - 'pyproject.toml'
-      - 'uv.lock'
 
   dev:
     command: "uv sync --all-groups"
     inputs:
       - 'pyproject.toml'
-      - 'uv.lock'
 
   run:
     command: 'uv run {{name}}'
-
-

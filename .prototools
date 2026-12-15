@@ -1,0 +1,45 @@
+# 版本完全钉死（离线无法解析 latest/模糊版本）
+moon = "2.5.6"
+node = "24.19.0"
+bun = "1.4.5"
+python = "3.12.14"
+uv = "0.13.15"
+go = "1.27.1"
+rust = "1.97.1"
+
+[settings]
+telemetry = false
+# 只加载下方显式钉住/配置的工具：默认裸 `proto install` 会连带加载全部内置
+# 工具插件（bun/deno/java/... 源在 ghcr.io 与 GitHub，未被 url-rewrites 覆盖），
+# 受限网络下卡死；置 false 后裸 `proto install` 亦可用（见 justfile
+# install-toolchains 的说明）。
+builtin-tools = false
+
+# 下载 URL 改写到 gca（Rust 正则，全量替换）—— 冷路径生效
+[settings.url-rewrites]
+"https://dl\\.google\\.com/go"              = "https://mirror.svc.datalab/go-dl"
+"https://github\\.com/"                     = "https://mirror.svc.datalab/gh/"
+"https://nodejs\\.org/download"             = "https://mirror.svc.datalab/nodejs"
+"https://unofficial-builds\\.nodejs\\.org"  = "https://mirror.svc.datalab/nodejs-unofficial"
+"https://sh\\.rustup\\.rs"                  = "https://mirror.svc.datalab/rustup-init"
+"https://raw\\.githubusercontent\\.com"     = "https://mirror.svc.datalab/raw-gh"
+
+[plugins.tools]
+# 插件 .wasm 直接从内网 gh 镜像加载（https）——离线 CI 主路径。
+# gh 镜像按 <repo>/releases/download/<tag>/<asset> 透传 github.com release 资产。
+bun   = "https://mirror.svc.datalab/gh/moonrepo/plugins/releases/download/bun_tool-v0.17.1/bun_tool.wasm"
+go     = "https://mirror.svc.datalab/gh/moonrepo/plugins/releases/download/go_tool-v0.17.0/go_tool.wasm"
+moon   = "https://mirror.svc.datalab/gh/moonrepo/plugins/releases/download/moon_tool-v0.5.0/moon_tool.wasm"
+node   = "https://mirror.svc.datalab/gh/moonrepo/plugins/releases/download/node_tool-v0.18.0/node_tool.wasm"
+python = "https://mirror.svc.datalab/gh/moonrepo/plugins/releases/download/python_tool-v0.16.0/python_tool.wasm"
+rust   = "https://mirror.svc.datalab/gh/moonrepo/plugins/releases/download/rust_tool-v0.14.0/rust_tool.wasm"
+uv    = "https://mirror.svc.datalab/gh/moonrepo/plugins/releases/download/python_uv_tool-v0.4.0/python_uv_tool.wasm"
+
+# 备用：内网 S3（由 scripts/moonrepo-plugins-sync 上传维护）。gh 镜像不可用时，
+# 注释掉上面五段、取消下面五段注释即可回退。
+# bun/uv 暂无 S3 备用：如需，先在 scripts/moonrepo-plugins-sync/config.toml 增加条目并重同步。
+# go     = "https://console.s3.datalab/moon-ci-env/moonrepo-plugins/go_tool-v0.17.0.wasm"
+# moon   = "https://console.s3.datalab/moon-ci-env/moonrepo-plugins/moon_tool-v0.5.0.wasm"
+# node   = "https://console.s3.datalab/moon-ci-env/moonrepo-plugins/node_tool-v0.18.0.wasm"
+# python = "https://console.s3.datalab/moon-ci-env/moonrepo-plugins/python_tool-v0.16.0.wasm"
+# rust   = "https://console.s3.datalab/moon-ci-env/moonrepo-plugins/rust_tool-v0.14.0.wasm"

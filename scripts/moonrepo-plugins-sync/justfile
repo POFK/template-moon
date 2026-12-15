@@ -1,0 +1,42 @@
+# moonrepo-plugins-sync — 把 moonrepo 插件 .wasm 镜像到自建 S3，供离线 CI 加载
+#
+# 常用入口:
+#   just build        构建二进制
+#   just run <args>   运行 CLI（透传参数），如 just run list / just run sync
+#   just check        gofmt + go vet + go test
+#
+# 凭证走环境变量或仓库根 .env（见 README）；切勿写入版本库。
+
+default:
+    @just --list
+
+# 构建二进制到 ./moonrepo-plugins-sync（仓库根 .gitignore 已忽略该产物）
+build:
+    go build -o moonrepo-plugins-sync ./cmd/moonrepo-plugins-sync
+
+# 运行 CLI 并透传参数: just run list / just run sync / just run --dry-run download
+run *args:
+    go run ./cmd/moonrepo-plugins-sync {{args}}
+
+# 一键检查: 格式 + vet + 测试
+check: fmt-check vet test
+
+# gofmt 格式检查（只报告，不写回）
+fmt-check:
+    @files=$(gofmt -l .); [ -z "$files" ] || { echo "gofmt 未通过，未格式化文件:"; echo "$files"; exit 1; }
+
+# go vet 静态检查
+vet:
+    go vet ./...
+
+# 单元测试
+test:
+    go test ./...
+
+# 写回 gofmt 格式
+fmt:
+    gofmt -w .
+
+# 删除构建产物
+clean:
+    rm -f moonrepo-plugins-sync

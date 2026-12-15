@@ -35,3 +35,15 @@ astro:
     just astro-workspace
     moon generate astro
     @echo "→ 生成后进入 packages/<项目名> 目录执行 just init 完成初始化"
+
+# 依次安装 .prototools 顶部钉住的工具链（moon/node/python/go/rust）。
+# 需在 nix develop 内运行（依赖 gca 导出的 RUSTUP_*/UV_* 等环境变量）。
+# 不用裸 `proto install`（会加载未代理的内置工具插件而卡死），也不用
+# `proto status --json` 探测（status 同样要加载插件，冷缓存下更慢）——
+# 直接解析 .prototools 顶层键，零额外网络请求。
+install-toolchains:
+    @if [ -z "${RUSTUP_DIST_SERVER:-}" ]; then echo "⚠️ 不在 nix develop 内运行：rust 可能因缺少 RUSTUP_DIST_SERVER 而失败" >&2; fi
+    @for t in $(sed -n '1,/^\[/p' .prototools | grep -oE '^[A-Za-z][A-Za-z0-9_-]*[[:space:]]*=' | tr -d ' ='); do \
+        echo "==> proto install $t"; \
+        proto install "$t" || exit 1; \
+    done

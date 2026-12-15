@@ -19,13 +19,19 @@ tasks:
   clean:
     script: "bash -c 'rm -rf dist'"
 
+  test:
+    command: "bunx vitest run"
+    inputs:
+      - '@group(sources)'
+      - '@group(tests)'
+
   typecheck:
-    command: "pnpm exec tsc --noEmit"
+    command: "bunx tsc --noEmit"
     inputs:
       - '@group(sources)'
 
   lint:
-    command: "pnpm exec eslint src/ tests/"
+    command: "bunx eslint src/ tests/"
     inputs:
       - '@group(sources)'
       - '@group(tests)'
@@ -35,25 +41,24 @@ tasks:
     deps:
       - 'lint'
       - 'typecheck'
+      - 'test'
 
   build:
-    command: "pnpm exec tsc"
+    command: "bunx tsc"
     inputs:
       - '@group(sources)'
     outputs:
       - 'dist/**/*'
 
   install:
-    command: "pnpm install --frozen-lockfile"
+    command: "bun install --frozen-lockfile"
     inputs:
       - 'package.json'
-      - '/pnpm-lock.yaml'
 
   dev:
-    command: "pnpm install"
+    command: "bun install"
     inputs:
       - 'package.json'
-      - '/pnpm-lock.yaml'
 
   run:
-    command: "pnpm exec tsx src/index.ts"
+    command: "bunx tsx src/{{name}}/index.ts"

@@ -4,9 +4,10 @@
 
 This is a Moon monorepo template containing:
 - `@python/` - Python project template (uv, pytest, ruff, mypy)
-- `@golang/` - Go project template (go modules, gorm)
+- `@golang/` - Go project template (go modules, stdlib, zero third-party deps)
+- `@rust/` - Rust project template (edition 2024, zero deps, cargo test/clippy/fmt)
 - `@proto/` - Buf protobuf project template (proto code generation)
-- `@typescript/` - TypeScript package template (pnpm, ESLint, tsc, vitest)
+- `@typescript/` - TypeScript package template (bun, ESLint, tsc, vitest)
 - `@astro/` - Astro static site template (bun, Astro 7, Tailwind v4, shadcn; 初始化由项目内 justfile 完成)
 
 ## Build/Lint/Test Commands
@@ -69,6 +70,23 @@ go build -v ./...
 go build -ldflags='-w -s' -v ./...  # Release build
 ```
 
+### Rust Projects
+
+```bash
+# Run tests
+cargo test
+
+# Lint (clippy, deny warnings)
+cargo clippy --all-targets -- -D warnings
+
+# Format (check / fix)
+cargo fmt --all -- --check
+cargo fmt --all
+
+# Build
+cargo build
+cargo build --release
+```
 ### Proto Projects
 
 ```bash
@@ -97,9 +115,10 @@ just dev / check / build / test   # 开发快捷入口
 moon run <project>:<task>   # Run specific task
 moon run python:test        # Run python tests
 moon run python:lint        # Run python linting
-moon run python:check       # Run lint + type-check
+moon run python:check       # Run lint + type-check + test
 moon run golang:test
 moon run golang:build
+moon run rust:check
 moon run proto:generate
 moon run <astro项目名>:build
 moon run <astro项目名>:check

@@ -1,0 +1,58 @@
+layer: 'library'
+language: 'rust'
+
+project:
+  name: '{{name}}'
+  channel: '#rust'
+  owner: 'tx.mao'
+  maintainers: ['tx.mao']
+
+fileGroups:
+  sources:
+    - 'src/**/*'
+    - 'Cargo.toml'
+  tests:
+    - 'tests/**/*'
+
+tasks:
+  build:
+    command: 'cargo build'
+    inputs:
+      - '@group(sources)'
+
+  build-release:
+    command: 'cargo build --release'
+    inputs:
+      - '@group(sources)'
+
+  test:
+    command: 'cargo test'
+    inputs:
+      - '@group(sources)'
+      - '@group(tests)'
+
+  lint:
+    command: 'cargo clippy --all-targets -- -D warnings'
+    inputs:
+      - '@group(sources)'
+      - '@group(tests)'
+
+  fmt:
+    command: 'cargo fmt --all -- --check'
+    inputs:
+      - '@group(sources)'
+      - '@group(tests)'
+
+  fmt-fix:
+    command: 'cargo fmt --all'
+    inputs:
+      - '@group(sources)'
+      - '@group(tests)'
+
+  check:
+    deps:
+      - 'lint'
+      - 'test'
+
+  clean:
+    script: "bash -c 'rm -rf target'"

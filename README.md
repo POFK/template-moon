@@ -1,4 +1,6 @@
 
+This repository provides moon generator templates: `python` / `golang` / `rust` / `typescript` / `proto` / `golang-inplace-proto` / `astro` (used via `moon generate <name>`).
+
 ### init a new monorepo
 
 ```bash

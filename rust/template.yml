@@ -1,0 +1,10 @@
+$schema: ../../.moon/cache/schemas/template.json
+title: Basic rust project
+description: 'Basic rust template (edition 2024, zero dependencies)'
+destination: '/packages/[name]'
+variables:
+  name:
+    type: 'string'
+    default: ''
+    required: true
+    prompt: 'Package name?'

@@ -22,11 +22,12 @@
         shellPkgs =
           pkgs: with pkgs; [
             proto
-            moon
+            # moon 改由 proto 按 .prototools pin 安装（AIRGAP-CI §10），nix 不再提供；proto 保留作引导
 
             cacert
             openssl
             zlib
+	    rustup
 
             # 如果你的系统需要编译 Go 代码，可能还需要 gcc/glibc
             gcc
@@ -56,35 +57,37 @@
           fi
         '';
 
-        shellEnv = ''
-          ${scriptAddJustfile}
-          echo "--- 🛡️  Multi-language Dev Environment Loaded ---"
-          echo "Available tools:"
-
-          if command -v buf&> /dev/null; then
-	    source <(buf completion bash)
-            echo "  - buf: $(buf --version)"
-          fi
-
-          if command -v proto &> /dev/null; then
-            source <(proto activate)
-            echo "  - proto: $(proto --version)"
-          fi
-
-          if command -v moon &> /dev/null; then
-            echo "  - moon: $(moon --version)"
-          fi
-
-          if [[ -n "$BASH_VERSION" && $- == *i* ]]; then
-            if type complete &>/dev/null; then
-              [ -n "$(command -v proto)" ] && source <(proto completions --shell bash)
-              [ -n "$(command -v moon)" ] && source <(moon completions --shell bash)
-              echo "  (Autocomplete scripts loaded)"
-            fi
-          fi
-
-          echo "----------------------------------------------------"
+        # --- 环境变量：gca 冷启动路由（AIRGAP-CI §5.2），纯导出，均可被外部覆盖 ---
+        gcaEnv = ''
+          # proto url-rewrites（.prototools）覆盖 go/node/python 二进制下载；
+          # 以下覆盖 rust/uv/插件层（它们有各自下载器，不经 url-rewrites）。
+          # 干净 proto 环境（仅测试用）：重定位 proto store+shims，隔离 ambient 工具。
+          export PROTO_HOME=''${PROTO_HOME:-$HOME/.proto-clean}
+          # proto trust 门控（0.63+）：默认信任工作区下配置，免每仓库 proto trust（须绝对路径；0.65+ 忽略相对路径）。
+          export PROTO_TRUSTED_PATHS=''${PROTO_TRUSTED_PATHS:-$HOME/workspace}
+          export RUSTUP_DIST_SERVER=''${RUSTUP_DIST_SERVER:-https://mirror.svc.datalab/rustup-dist}
+          export RUSTUP_UPDATE_ROOT=''${RUSTUP_UPDATE_ROOT:-https://mirror.svc.datalab/rustup-init}
+          export UV_PYTHON_INSTALL_MIRROR=''${UV_PYTHON_INSTALL_MIRROR:-https://mirror.svc.datalab/gh/astral-sh/python-build-standalone/releases/download}
+          export MOON_PLUGINS_USE_URL_DIST=''${MOON_PLUGINS_USE_URL_DIST:-true}
+          export MOON_TELEMETRY=''${MOON_TELEMETRY:-false}
+          export PROTO_TELEMETRY=''${PROTO_TELEMETRY:-false}
+          export DO_NOT_TRACK=''${DO_NOT_TRACK:-1}
+          export XDG_DATA_HOME=''${XDG_DATA_HOME:-$HOME/.local/share}
+          export no_proxy=''${no_proxy:+$no_proxy,}.datalab,10.0.0.0/8,localhost,127.0.0.1
+          export NO_PROXY=$no_proxy
         '';
+
+        # --- 环境变量：homelab 内部 CA 信任 ---
+        # nix shell 默认把 TLS 指向 nixpkgs cacert（Mozilla 包，缺 homelab 内部 CA，致 curl 报 unable to get local issuer certificate）；
+        # 系统 bundle /etc/ssl/certs/ca-certificates.crt 已由 security.pki.certificateFiles 并入内部 CA。
+        certEnv = ''
+          export SSL_CERT_FILE=''${SSL_CERT_FILE:-/etc/ssl/certs/ca-certificates.crt}
+          export CURL_CA_BUNDLE=''${CURL_CA_BUNDLE:-$SSL_CERT_FILE}
+          export NIX_SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+        '';
+
+        # 组合：justfile → 证书信任 → gca 环境变量（工具激活脚本已移除，避免 shellHook 调用 moon/proto/buf 触发 ghcr.io 拉取卡死）
+        shellEnv = scriptAddJustfile + certEnv + gcaEnv;
 
         # FHS env
         myFhs = pkgs.buildFHSEnv {
