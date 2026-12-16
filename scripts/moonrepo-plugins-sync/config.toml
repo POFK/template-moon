@@ -49,5 +49,7 @@ version = "0.5.0"
 sha256  = "05469ea30d91e3fc50854108632ee0c573ff84195f5a4b2e9329261f83f2205d"
 
 [check]
-# bun is deliberately pinned to 0.17.1 (README); proto 0.64.0 built-in is 0.17.0.
-allow_override = ["bun"]
+# Tools deliberately pinned off the proto built-in version, with the expected
+# version: bun 0.17.1 (README); proto 0.64.0 built-in is 0.17.0.
+[check.allow_override]
+bun = "0.17.1"

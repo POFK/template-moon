@@ -45,7 +45,7 @@ type Source struct {
 
 // Check tunes the check subcommand.
 type Check struct {
-	AllowOverride []string `toml:"allow_override"`
+	AllowOverride map[string]string `toml:"allow_override"`
 }
 
 // Config is the fully resolved configuration.

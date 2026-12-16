@@ -196,8 +196,11 @@ extracting the authoritative table from the proto source that nix builds:
   empty set.
 - `check --source <src> --version V [--prototools .prototools] [--config config.toml]`
   compares the parsed set against `config.toml` and the `.prototools` mirror
-  URLs and exits non-zero on any drift. `[check] allow_override` lists tools
-  deliberately pinned off the built-in version (currently `bun`).
+  URLs and exits non-zero on any drift. `[check] allow_override` maps tools
+  On drift it also prints a paste-ready corrected `[plugins.tools]` block:
+  the mirror base is preserved verbatim, only the `-v<version>` segment
+  changes, and allow-override tools are compared against their expected
+  version instead of the built-in one.
 
 The root justfile wires this into `check-plugin-set`: it takes `proto --version`
 from the nix shell, fetches the matching source tarball from the gca mirror
