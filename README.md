@@ -7,6 +7,8 @@ This repository provides moon generator templates: `python` / `golang` / `rust` 
 nix develop github:POFK/template-moon
 # or
 nix develop github:POFK/template-moon#fhs
+# or (homelab/离线网：gca 镜像路由等内网专属环境变量)
+nix develop github:POFK/template-moon#airgap
 ```
 
 and the run
